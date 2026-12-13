@@ -507,7 +507,25 @@
 
   <section id="brands" class="brands-section" aria-labelledby="brands-title">
     <div class="clients-word-wrap" id="clients-word-wrap" aria-label="Clients">
-      <div class="clients-word" data-text="CLIENTS">CLIENTS</div>
+      <div class="clients-word">
+        <span class="clients-word-sizer" aria-hidden="true">CLIENTS</span>
+        <svg class="clients-svg" width="100%" height="100%" aria-hidden="true">
+          <defs>
+            <text id="clients-glyphs" x="50%" y="52%" text-anchor="middle" dominant-baseline="central">CLIENTS</text>
+            <mask id="clients-outer-stroke">
+              <use href="#clients-glyphs" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+              <use href="#clients-glyphs" fill="#000" stroke="none"/>
+            </mask>
+            <mask id="clients-inner-fill">
+              <use href="#clients-glyphs" fill="#fff" stroke="none"/>
+            </mask>
+          </defs>
+          <foreignObject x="0" y="0" width="100%" height="100%" mask="url(#clients-inner-fill)">
+            <div class="clients-sheen-layer"></div>
+          </foreignObject>
+          <rect class="clients-stroke-layer" x="0" y="0" width="100%" height="100%" mask="url(#clients-outer-stroke)"/>
+        </svg>
+      </div>
     </div>
 
     <div class="brands-head">
