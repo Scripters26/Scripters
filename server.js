@@ -56,7 +56,7 @@ const staticOptions = {
       return;
     }
     if (/\.(css|js)$/i.test(lower)) {
-      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+      res.setHeader('Cache-Control', 'no-cache');
     }
   },
 };
@@ -90,7 +90,7 @@ app.get('/:file', (req, res, next) => {
   if (fs.existsSync(target)) {
     return res.sendFile(target, {
       headers: /\.(css|js)$/i.test(file)
-        ? { 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' }
+        ? { 'Cache-Control': 'no-cache' }
         : {},
     });
   }

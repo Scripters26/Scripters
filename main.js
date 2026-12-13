@@ -18,7 +18,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 /* ---------- frame sequence ---------- */
 const TOTAL = 153;
-const FRAME_STEP = IS_MOBILE ? 2 : 1;
+const FRAME_STEP = 1;
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d", { alpha: false });
 const frames = new Array(TOTAL);
 const inflight = new Array(TOTAL);
@@ -103,12 +103,12 @@ function size(force) {
   }
   lastCvWinW = innerWidth;
   lastCvWinH = innerHeight;
-  // Cap backing-store resolution (854x480 on mobile, 1651x928 on desktop) so GPU blit takes <0.25ms
-  const dpr = Math.min(devicePixelRatio || 1, IS_MOBILE ? 1.0 : 1.25);
+  // Cap backing-store resolution cleanly for both portrait mobile and landscape desktop
+  const dpr = Math.min(devicePixelRatio || 1, IS_MOBILE ? 1.15 : 1.25);
   const targetW = Math.round(innerWidth * dpr);
   const targetH = Math.round(innerHeight * dpr);
-  const maxW = IS_MOBILE ? 854 : 1651;
-  const maxH = IS_MOBILE ? 480 : 928;
+  const maxW = IS_MOBILE ? 720 : 1651;
+  const maxH = IS_MOBILE ? 960 : 928;
   const scaleCap = Math.min(1, maxW / Math.max(1, targetW), maxH / Math.max(1, targetH));
   cv.width = Math.max(1, Math.round(targetW * scaleCap));
   cv.height = Math.max(1, Math.round(targetH * scaleCap));
@@ -1023,7 +1023,7 @@ function initWorkInteractions() {
 }
 
 /* ---------- boot: preload first frames & decode, then stream the rest with playhead priority ---------- */
-const PRELOAD = window.scrollY > window.innerHeight * 0.8 ? 2 : (IS_MOBILE ? 10 : 18);
+const PRELOAD = window.scrollY > window.innerHeight * 0.8 ? 2 : (IS_MOBILE ? 24 : 30);
 const pct = document.getElementById("pct");
 
 let storyStart = 0, storyEnd = 0;
@@ -1109,7 +1109,7 @@ if (window.ScrollTrigger) {
 /* ---------- continuous flow autoplay: blends seamlessly with fast forward scrolling ---------- */
 const AUTO = {
   on: true,        // set to false to turn autoplay off
-  upPauseMs: 220,  // brief pause only when scrolling UPWARD so backward scroll never fights autoplay
+  upPauseMs: IS_MOBILE ? 900 : 300,  // pause briefly when scrolling UPWARD so backward scroll never fights autoplay
   touchPauseMs: 850, // let native mobile touch & inertia momentum scroll run with zero JS interference
   speed: 0.82      // viewport heights per second (~4.55s for the 4.0s intro video slowed by 0.5s)
 };

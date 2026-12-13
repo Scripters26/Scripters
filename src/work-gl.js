@@ -1,5 +1,3 @@
-import { IS_LOW_END } from './env.js';
-
 /* Single tunable configuration for Featured Work WebGL2 curvy scroll & curved bloom */
 export const WORK_GL_CONFIG = {
   bendScale: 1.0,      // Single master multiplier to tune all scroll-bend displacements with one number
@@ -15,8 +13,8 @@ export const WORK_GL_CONFIG = {
   blurMaxMobile: 6.0,  // Peak directional vertical motion blur in px (mobile)
   bloomArc: 0.14,      // Height of the curved arc on the bottom-up bloom leading edge
   hoverZoom: 0.045,    // Extra zoom factor added via shader uniform (m.hv) on card hover
-  dpr: 1.35,           // Max devicePixelRatio for WebGL drawing buffer (desktop)
-  dprMobile: 1.15,     // Max devicePixelRatio (mobile)
+  dpr: 1.5,            // Max devicePixelRatio for WebGL drawing buffer (desktop)
+  dprMobile: 1.5,      // Max devicePixelRatio (mobile HiDPI sharpness)
   mx: 24,              // Horizontal mesh subdivisions per image quad (desktop)
   my: 16,              // Vertical mesh subdivisions per image quad (desktop)
   mxMobile: 14,        // Horizontal mesh subdivisions (mobile)
@@ -249,7 +247,7 @@ void main(){
   };
 
   R.setCards = (list) => {
-    cards = list.map((c, idx) => {
+    cards = list.map((c) => {
       const op = (getComputedStyle(c.img).objectPosition || "50% 0%").split(" ");
       const par = (s) => (s && s.indexOf("%") > -1 ? parseFloat(s) / 100 : 0);
       const o = {
@@ -258,10 +256,8 @@ void main(){
         tex: null, ready: false, failed: false, imgReady: false, _loggedReady: false,
         rect: null, crop: [1, 1, 0, 0], aspect: 0,
       };
-      if (idx < 2) {
-        c.img.removeAttribute("loading");
-        c.img.loading = "eager";
-      }
+      c.img.removeAttribute("loading");
+      c.img.loading = "eager";
       const onLoaded = () => {
         const done = () => {
           if (c.img.naturalWidth > 0) { o.imgReady = true; dirty = true; }
@@ -318,11 +314,7 @@ void main(){
   };
   R.markDirty = () => { dirty = true; };
   R.enable = (conf) => {
-    cfg = {
-      ...conf,
-      dpr: IS_LOW_END ? Math.min(conf.dpr || 1, 1.0) : conf.dpr,
-      taps: IS_LOW_END ? Math.min(conf.taps || 1, 1) : conf.taps,
-    };
+    cfg = { ...conf };
     tier = 0; slowAcc = 0; slowFrames = 0;
     if (lost) return false;
     if (!gl || !prog) { if (!initGL()) { failAll("WebGL2 unavailable"); return false; } }
