@@ -958,6 +958,7 @@ footer{
 .mail{font-size:clamp(22px,2.9vw,40px);font-weight:400;border-bottom:1px solid var(--accent);padding-bottom:4px;transition:color .35s ease,border-color .35s ease}
 .mail:hover{color:var(--accent);border-color:var(--fg)}
 .phones{color:var(--mute);font-size:21px;font-weight:400}footer small{color:var(--mute);margin-top:40px;font-size:16px;font-weight:400}
+@media(max-width:760px){footer{min-height:auto;padding:110px 6vw 56px}footer small{margin-top:24px}}
 
 /* ===== SCRIPTERS TEAM EXPERIENCE — photo-derived particle portrait ===== */
 .team-experience{
