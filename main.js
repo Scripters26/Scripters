@@ -19,8 +19,6 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 /* ---------- frame sequence ---------- */
 const TOTAL = 153;
 const FRAME_STEP = 1;
-const MIN_RATE_GATE = 24;
-const ANIM_DURATION_S = 4.55;
 const MAX_LOADER_MS = 8000;
 const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 const staticOnly = Boolean(conn && (conn.saveData || /2g/i.test(conn.effectiveType || "")));
@@ -1064,23 +1062,16 @@ if (window.ScrollTrigger) {
   }
 
   const queue = Array.from({ length: TOTAL }, (_, i) => i);
-  const loadStartAt = performance.now();
   let next = 0, done = 0, started = false;
 
   const maybeStart = () => {
-    if (started || loadAborted) return;
-    const elapsedS = Math.max(0.05, (performance.now() - loadStartAt) / 1000);
-    const rate = done / elapsedS;
-    const remaining = TOTAL - done;
-    const rateReady = done >= MIN_RATE_GATE && (remaining / rate) * 1.2 <= ANIM_DURATION_S;
-    if (done === TOTAL || rateReady) {
-      started = true;
-      updateContiguous();
-      if (pct) pct.textContent = "100";
-      draw(0);
-      removeLoader();
-      lenis.start();
-    }
+    if (started || loadAborted || done < TOTAL) return;
+    started = true;
+    updateContiguous();
+    if (pct) pct.textContent = "100";
+    draw(0);
+    removeLoader();
+    lenis.start();
   };
 
   async function worker() {
