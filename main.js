@@ -23,7 +23,6 @@ const MAX_LOADER_MS = 8000;
 const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 const staticOnly = Boolean(conn && (conn.saveData || /2g/i.test(conn.effectiveType || "")));
 const concurrency = conn && conn.effectiveType === "3g" ? 4 : 8;
-let loadAborted = false;
 
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d", { alpha: false });
 const posterEl = document.getElementById("hero-poster");
@@ -108,7 +107,7 @@ function size(force) {
 }
 
 function draw(f) {
-  if (staticOnly || loadAborted) return;
+  if (staticOnly) return;
   const rawIdx = Math.min(TOTAL - 1, Math.max(0, Math.round(f)));
   const idx = IS_MOBILE ? Math.min(TOTAL - 1, Math.round(rawIdx / FRAME_STEP) * FRAME_STEP) : rawIdx;
   let A = null;
@@ -174,7 +173,7 @@ function update(p) {
   const cvOpacityStr = cvOpacity.toFixed(4);
   if (cvOpacityStr !== lastCvOpacity) {
     lastCvOpacity = cvOpacityStr;
-    cv.style.opacity = (staticOnly || loadAborted) ? "0" : cvOpacityStr;
+    cv.style.opacity = staticOnly ? "0" : cvOpacityStr;
     if (posterEl) posterEl.style.opacity = cvOpacityStr;
   }
   for (let i = 0; i < beats.length; i++) {
@@ -1065,31 +1064,31 @@ if (window.ScrollTrigger) {
   let next = 0, done = 0, started = false;
 
   const maybeStart = () => {
-    if (started || loadAborted || done < TOTAL) return;
+    if (started || done < TOTAL) return;
     started = true;
     updateContiguous();
     if (pct) pct.textContent = "100";
-    draw(0);
+    draw(current);
     removeLoader();
     lenis.start();
   };
 
   async function worker() {
-    while (next < queue.length && !loadAborted) {
+    while (next < queue.length) {
       const idx = queue[next++];
       await loadFrame(idx, true);
-      if (loadAborted) return;
       done++;
       if (pct) pct.textContent = String(Math.min(99, Math.round((done / TOTAL) * 100)));
+      draw(current);
       maybeStart();
     }
   }
 
   setTimeout(() => {
     if (!started) {
-      loadAborted = true;
+      started = true;
       AUTO.on = false;
-      cv.style.opacity = "0";
+      draw(current);
       removeLoader();
       lenis.start();
     }
