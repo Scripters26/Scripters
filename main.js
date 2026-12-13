@@ -123,12 +123,13 @@ function draw(f) {
   const rawIdx = Math.min(TOTAL - 1, Math.max(0, Math.round(f)));
   const idx = IS_MOBILE ? Math.min(TOTAL - 1, Math.round(rawIdx / FRAME_STEP) * FRAME_STEP) : rawIdx;
   warmLookahead(idx);
-  let A = frames[idx];
+  let A = (frames[idx] && decoded[idx]) ? frames[idx] : null;
   if (!A) {
     for (let d = 1; d < TOTAL; d++) {
-      if (idx - d >= 0 && frames[idx - d]) { A = frames[idx - d]; break; }
-      if (idx + d < TOTAL && frames[idx + d]) { A = frames[idx + d]; break; }
+      if (idx - d >= 0 && frames[idx - d] && decoded[idx - d]) { A = frames[idx - d]; break; }
+      if (idx + d < TOTAL && frames[idx + d] && decoded[idx + d]) { A = frames[idx + d]; break; }
     }
+    if (!A) A = frames[idx];
   }
   if (!A || A === lastPainted) return;
   lastPainted = A;
@@ -1022,8 +1023,8 @@ function initWorkInteractions() {
   }
 }
 
-/* ---------- boot: preload first frames & decode, then stream the rest with playhead priority ---------- */
-const PRELOAD = window.scrollY > window.innerHeight * 0.8 ? 2 : (IS_MOBILE ? 24 : 30);
+/* ---------- boot: sequentially preload & GPU-decode all intro frames during loader so playback & downstream assets never compete ---------- */
+const PRELOAD = window.scrollY > window.innerHeight * 0.8 ? 8 : TOTAL;
 const pct = document.getElementById("pct");
 
 let storyStart = 0, storyEnd = 0;
@@ -1047,61 +1048,49 @@ if (window.ScrollTrigger) {
 }
 
 (async () => {
-  const tick = setInterval(() => (pct.textContent = Math.min(99, Math.round((loaded / PRELOAD) * 100))), 40);
-  // Preload and GPU-decode the initial frames so playback starts at 60fps with zero decode stalls
-  await Promise.all(
-    Array.from({ length: PRELOAD }, (_, i) => {
-      const frameIdx = Math.min(TOTAL - 1, i * FRAME_STEP);
-      return loadFrame(frameIdx, true);
-    })
-  );
-  updateContiguous();
-  clearInterval(tick); pct.textContent = 100;
-  size(true); initStory(); updateAutoBounds(true); lenis.start();
-  gsap.set("#loader", { pointerEvents: "none" });
-  gsap.to("#loader", { opacity: 0, duration: 0.35, delay: 0, onComplete: () => {
-    const ld = document.getElementById("loader"); if (ld) ld.remove(); } });
+  const tick = setInterval(() => {
+    if (pct) pct.textContent = Math.min(99, Math.round((loaded / PRELOAD) * 100));
+  }, 40);
 
-  // Multi-pass priority loader:
-  // 1) Always prioritize frames right ahead of the current playhead
-  // 2) Fill in keyframes across the timeline (on mobile, skip odd frames so memory stays well under mobile Safari/Chrome limits)
-  const order = [];
-  const seen = new Uint8Array(TOTAL);
-  for (let i = 0; i < PRELOAD; i++) seen[Math.min(TOTAL - 1, i * FRAME_STEP)] = 1;
-  const steps = [4, 2, 1];
-  for (const step of steps) {
-    for (let i = 0; i < TOTAL; i += step) {
-      if (!seen[i]) { seen[i] = 1; order.push(i); }
+  // Load and GPU-decode intro frames strictly in sequential batches during #loader
+  const batchSize = IS_LOW_END ? 8 : 12;
+  for (let start = 0; start < PRELOAD; start += batchSize) {
+    const end = Math.min(PRELOAD, start + batchSize);
+    const batch = [];
+    for (let i = start; i < end; i++) {
+      batch.push(loadFrame(i, true));
     }
+    await Promise.all(batch);
   }
 
-  let cursor = 0;
-  const pickNextBatch = (batchSize) => {
-    const batch = [];
-    const rawCur = Math.min(TOTAL - 1, Math.max(0, Math.round(current)));
-    const cur = IS_MOBILE ? Math.min(TOTAL - 1, Math.round(rawCur / FRAME_STEP) * FRAME_STEP) : rawCur;
-    const lookSpan = IS_MOBILE ? 28 : 48;
-    // First grab any unloaded frames in the immediate sequential lookahead window
-    for (let k = cur; k <= Math.min(TOTAL - 1, cur + lookSpan) && batch.length < batchSize; k += FRAME_STEP) {
-      if (!frames[k] && !inflight[k]) batch.push(k);
-    }
-    // Fill remaining slots from the multi-pass stride queue
-    while (cursor < order.length && batch.length < batchSize) {
-      const idx = order[cursor++];
-      if (!frames[idx] && !inflight[idx]) batch.push(idx);
-    }
-    return batch;
-  };
+  updateContiguous();
+  clearInterval(tick);
+  if (pct) pct.textContent = 100;
+  size(true);
+  initStory();
+  updateAutoBounds(true);
+  lenis.start();
+  gsap.set("#loader", { pointerEvents: "none" });
+  gsap.to("#loader", {
+    opacity: 0,
+    duration: 0.35,
+    delay: 0,
+    onComplete: () => {
+      const ld = document.getElementById("loader");
+      if (ld) ld.remove();
+    },
+  });
 
-  while (cursor < order.length) {
-    const inStory = window.scrollY <= storyEnd + window.innerHeight * 0.5;
-    const batchSize = IS_LOW_END ? (inStory ? 8 : 2) : (inStory ? 16 : 3);
-    const batch = pickNextBatch(batchSize);
-    if (!batch.length) break;
-    await Promise.all(batch.map((idx) => loadFrame(idx, inStory)));
-    updateContiguous();
-    if (!inStory) {
-      await new Promise((r) => setTimeout(r, 120));
+  // Only reached when page reloaded deep below #story (PRELOAD < TOTAL)
+  if (PRELOAD < TOTAL) {
+    for (let start = PRELOAD; start < TOTAL; start += 4) {
+      const batch = [];
+      for (let i = start; i < Math.min(TOTAL, start + 4); i++) {
+        if (!frames[i] && !inflight[i]) batch.push(loadFrame(i, false));
+      }
+      if (batch.length) await Promise.all(batch);
+      updateContiguous();
+      await new Promise((r) => setTimeout(r, 80));
     }
   }
 })();
@@ -1190,11 +1179,6 @@ gsap.ticker.add(() => {
 
   const step = activeSpeed * innerHeight * dt;
   const nextY = Math.min(maxEnd, y + step);
-  const nextP = clamp((nextY - storyStart) / Math.max(1, storyEnd - storyStart));
-  const nextFrameIdx = Math.min(TOTAL - 1, Math.round(clamp(nextP / VIDEO_END_P) * (TOTAL - 1)));
-  if (nextFrameIdx > 0 && !frames[nextFrameIdx]) {
-    return;
-  }
 
   // If user is currently gliding forward from a wheel/touch flick, advance the glide target
   // continuously by `step` so the fast scroll never decelerates to a stop or pauses!
@@ -1206,5 +1190,5 @@ gsap.ticker.add(() => {
   }
 
   lenis.scrollTo(nextY, { immediate: true, force: true });
-});
+}, false, true);
 
