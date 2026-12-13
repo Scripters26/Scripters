@@ -542,7 +542,7 @@ function initWork() {
     }
 
     animating = true;
-    projMeta.forEach((m) => { m.st.reveal = 0; m.st.zoom = 1.18; m.st.par = -3.5; m.hv.v = 0; applyDom(m); });
+    const isMobileWork = mobile || coarse;
 
     // 1. Continuous seamless ribbon: smoothly tracks scroll from Services down to Footer
     gsap.fromTo(lineProxy, { p: 0 }, {
@@ -565,113 +565,128 @@ function initWork() {
       .to(headGlyphs, { yPercent: 0, rotateZ: 0, duration: 0.65, stagger: 0.028, ease: "power3.out" }, 0)
       .to(side, { y: 0, opacity: 1, duration: 0.48, stagger: 0.055, ease: "power3.out" }, 0.28);
 
-    // 3. Projects: time-based bottom-up bloom on view (top 88%) -> scale settle -> caption & title reel after ~40% revealed
-    projMeta.forEach((item, i) => {
-      const { p, numEl, catEl, catFull, drums, count, descEl, linksEl, st } = item;
-      const right = !mobile && i % 2 === 1;
-      const rowDelay = right ? 0.08 : 0;
-      const capStart = rowDelay + 0.44; // ~40% of 1.1s bloom
-
-      if (numEl) gsap.set(numEl, { yPercent: 110, opacity: 0 });
-      if (descEl) gsap.set(descEl, { y: 16, opacity: 0 });
-      if (linksEl) gsap.set(linksEl, { y: 14, opacity: 0 });
-
-      // Reels start fully below their clipped window (blank, like the reference)
-      drums.forEach(({ drum }) => gsap.set(drum, { yPercent: 100 }));
-
-      const catState = { p: 0 };
-      if (catEl) catEl.textContent = "";
-
-      const revealTl = gsap.timeline({
-        paused: true,
-        onUpdate: () => sync(item),
-        onReverseComplete: () => {
-          st.reveal = 0;
-          st.zoom = 1.18;
-          if (catEl) catEl.textContent = "";
-          sync(item);
-        },
+    // 3. Projects: on mobile, show crisp static cards with no bottom-up reveal or WebGL scroll bounce; on desktop, full bloom + title reel
+    if (isMobileWork) {
+      renderer && renderer.disable();
+      projMeta.forEach((m) => {
+        const { drums, catEl, catFull } = m;
+        m.st.reveal = 1;
+        m.st.zoom = 1;
+        m.st.par = 0;
+        m.hv.v = 0;
+        clearDom(m);
+        if (catEl) catEl.textContent = catFull;
+        drums.forEach(({ drum }) => gsap.set(drum, { yPercent: 0 }));
       });
+    } else {
+      projMeta.forEach((m) => { m.st.reveal = 0; m.st.zoom = 1.18; m.st.par = -3.5; m.hv.v = 0; applyDom(m); });
 
-      // Step A: ~1.1s bottom-up bloom + 1.18 -> 1 scale settle (same state feeds the WebGL shader or the DOM fallback)
-      revealTl
-        .fromTo(st, { reveal: 0 }, { reveal: 1, duration: 1.1, ease: "power3.inOut", immediateRender: false }, rowDelay)
-        .fromTo(st, { zoom: 1.18 }, { zoom: 1, duration: 1.15, ease: "power3.out", immediateRender: false }, rowDelay);
+      projMeta.forEach((item, i) => {
+        const { p, numEl, catEl, catFull, drums, count, descEl, linksEl, st } = item;
+        const right = i % 2 === 1;
+        const rowDelay = right ? 0.08 : 0;
+        const capStart = rowDelay + 0.44; // ~40% of 1.1s bloom
 
-      // Step B: index & category decode (~40% revealed)
-      if (numEl) revealTl.to(numEl, { yPercent: 0, opacity: 0.75, duration: 0.35, ease: "power2.out" }, capStart);
-      if (catEl) {
-        revealTl.fromTo(catState, { p: 0 }, {
-          p: 1, duration: 0.5, ease: "none", immediateRender: false,
-          onUpdate: () => {
-            const nextTxt = formatCategory(catFull, catState.p, i + 1);
-            if (nextTxt !== item._lastCat) {
-              item._lastCat = nextTxt;
-              catEl.textContent = nextTxt;
-            }
+        if (numEl) gsap.set(numEl, { yPercent: 110, opacity: 0 });
+        if (descEl) gsap.set(descEl, { y: 16, opacity: 0 });
+        if (linksEl) gsap.set(linksEl, { y: 14, opacity: 0 });
+
+        // Reels start fully below their clipped window (blank, like the reference)
+        drums.forEach(({ drum }) => gsap.set(drum, { yPercent: 100 }));
+
+        const catState = { p: 0 };
+        if (catEl) catEl.textContent = "";
+
+        const revealTl = gsap.timeline({
+          paused: true,
+          onUpdate: () => sync(item),
+          onReverseComplete: () => {
+            st.reveal = 0;
+            st.zoom = 1.18;
+            if (catEl) catEl.textContent = "";
+            sync(item);
           },
-        }, capStart + 0.04);
-      }
+        });
 
-      // Step C: arcade title reel (~40% revealed)
-      const TITLE = { rollIn: 0.38, hold: 0.08, rollOut: 0.42 };
-      const stagger = count > 1 ? Math.max(0.02, Math.min(0.055, 0.32 / (count - 1))) : 0;
-      drums.forEach(({ drum, k }) => {
-        const s0 = capStart + 0.06 + k * stagger;
+        // Step A: ~1.1s bottom-up bloom + 1.18 -> 1 scale settle (same state feeds the WebGL shader or the DOM fallback)
         revealTl
-          .to(drum, { yPercent: 50, duration: TITLE.rollIn, ease: "power2.out" }, s0)
-          .to(drum, { yPercent: 0, duration: TITLE.rollOut, ease: "power2.inOut" }, s0 + TITLE.rollIn + TITLE.hold);
-      });
+          .fromTo(st, { reveal: 0 }, { reveal: 1, duration: 1.1, ease: "power3.inOut", immediateRender: false }, rowDelay)
+          .fromTo(st, { zoom: 1.18 }, { zoom: 1, duration: 1.15, ease: "power3.out", immediateRender: false }, rowDelay);
 
-      // Step D: supporting description and links
-      if (descEl) revealTl.to(descEl, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, capStart + 0.24);
-      if (linksEl) revealTl.to(linksEl, { y: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, capStart + 0.32);
-
-      // Attach ScrollTrigger AFTER all tweens are populated on revealTl so initial in-view evaluation never runs on a 0-duration timeline
-      const syncTriggerState = (self) => {
-        if (self.scroll() > self.end) {
-          revealTl.progress(1);
-          sync(item);
-        } else if (self.isActive || self.scroll() >= self.start) {
-          revealTl.play();
-        } else {
-          revealTl.pause(0);
-          st.reveal = 0;
-          st.zoom = 1.18;
-          sync(item);
+        // Step B: index & category decode (~40% revealed)
+        if (numEl) revealTl.to(numEl, { yPercent: 0, opacity: 0.75, duration: 0.35, ease: "power2.out" }, capStart);
+        if (catEl) {
+          revealTl.fromTo(catState, { p: 0 }, {
+            p: 1, duration: 0.5, ease: "none", immediateRender: false,
+            onUpdate: () => {
+              const nextTxt = formatCategory(catFull, catState.p, i + 1);
+              if (nextTxt !== item._lastCat) {
+                item._lastCat = nextTxt;
+                catEl.textContent = nextTxt;
+              }
+            },
+          }, capStart + 0.04);
         }
-      };
-      const stTrig = ScrollTrigger.create({
-        trigger: p,
-        start: "top 88%",
-        end: "bottom top",
-        onEnter: () => revealTl.play(),
-        onEnterBack: () => {
-          if (revealTl.progress() < 1 && !revealTl.isActive()) revealTl.play();
-        },
-        onLeaveBack: () => revealTl.reverse(),
-        onRefresh: syncTriggerState,
-      });
-      syncTriggerState(stTrig);
-    });
 
-    // 4. WebGL mesh deformation: one extra callback on the existing ticker, driven by scroll velocity
+        // Step C: arcade title reel (~40% revealed)
+        const TITLE = { rollIn: 0.38, hold: 0.08, rollOut: 0.42 };
+        const stagger = count > 1 ? Math.max(0.02, Math.min(0.055, 0.32 / (count - 1))) : 0;
+        drums.forEach(({ drum, k }) => {
+          const s0 = capStart + 0.06 + k * stagger;
+          revealTl
+            .to(drum, { yPercent: 50, duration: TITLE.rollIn, ease: "power2.out" }, s0)
+            .to(drum, { yPercent: 0, duration: TITLE.rollOut, ease: "power2.inOut" }, s0 + TITLE.rollIn + TITLE.hold);
+        });
+
+        // Step D: supporting description and links
+        if (descEl) revealTl.to(descEl, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, capStart + 0.24);
+        if (linksEl) revealTl.to(linksEl, { y: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, capStart + 0.32);
+
+        // Attach ScrollTrigger AFTER all tweens are populated on revealTl so initial in-view evaluation never runs on a 0-duration timeline
+        const syncTriggerState = (self) => {
+          if (self.scroll() > self.end) {
+            revealTl.progress(1);
+            sync(item);
+          } else if (self.isActive || self.scroll() >= self.start) {
+            revealTl.play();
+          } else {
+            revealTl.pause(0);
+            st.reveal = 0;
+            st.zoom = 1.18;
+            sync(item);
+          }
+        };
+        const stTrig = ScrollTrigger.create({
+          trigger: p,
+          start: "top 88%",
+          end: "bottom top",
+          onEnter: () => revealTl.play(),
+          onEnterBack: () => {
+            if (revealTl.progress() < 1 && !revealTl.isActive()) revealTl.play();
+          },
+          onLeaveBack: () => revealTl.reverse(),
+          onRefresh: syncTriggerState,
+        });
+        syncTriggerState(stTrig);
+      });
+    }
+
+    // 4. WebGL mesh deformation: desktop only (mobile uses crisp static DOM images with zero scroll bounce)
     let glTick = null;
-    if (renderer) {
-      const small = mobile || coarse;
+    if (renderer && !isMobileWork) {
       const scale = Math.max(0.5, Math.min(1.2, innerWidth / 1908));
       renderer.enable({
-        dpr: small ? WORK_GL_CONFIG.dprMobile : WORK_GL_CONFIG.dpr,
-        mx: small ? WORK_GL_CONFIG.mxMobile : WORK_GL_CONFIG.mx,
-        my: small ? WORK_GL_CONFIG.myMobile : WORK_GL_CONFIG.my,
-        taps: small ? WORK_GL_CONFIG.tapsMobile : WORK_GL_CONFIG.taps,
-        blurMax: (small ? WORK_GL_CONFIG.blurMaxMobile : WORK_GL_CONFIG.blurMax) * (small ? 1 : scale),
+        dpr: WORK_GL_CONFIG.dpr,
+        mx: WORK_GL_CONFIG.mx,
+        my: WORK_GL_CONFIG.my,
+        taps: WORK_GL_CONFIG.taps,
+        blurMax: WORK_GL_CONFIG.blurMax * scale,
         bendScale: WORK_GL_CONFIG.bendScale,
-        amp: small ? WORK_GL_CONFIG.ampMobile : WORK_GL_CONFIG.amp,
-        vref: small ? WORK_GL_CONFIG.vrefMobile : WORK_GL_CONFIG.vref,
+        amp: WORK_GL_CONFIG.amp,
+        vref: WORK_GL_CONFIG.vref,
         rise: WORK_GL_CONFIG.rise,
         fall: WORK_GL_CONFIG.fall,
-        maxDisp: small ? WORK_GL_CONFIG.maxDispMobile : WORK_GL_CONFIG.maxDisp,
+        maxDisp: WORK_GL_CONFIG.maxDisp,
         bloomArc: WORK_GL_CONFIG.bloomArc,
         hoverZoom: WORK_GL_CONFIG.hoverZoom,
       });
