@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -508,7 +508,7 @@
   <section id="brands" class="brands-section" aria-labelledby="brands-title">
     <div class="clients-word-wrap" id="clients-word-wrap" aria-label="Clients">
       <div class="clients-word">
-        <span class="clients-word-sizer" aria-hidden="true">CLIENTS</span>
+        <span class="clients-word-fill" aria-hidden="true">CLIENTS</span>
         <svg class="clients-svg" width="100%" height="100%" aria-hidden="true">
           <defs>
             <text id="clients-glyphs" x="50%" y="52%" text-anchor="middle" dominant-baseline="central">CLIENTS</text>
@@ -516,13 +516,7 @@
               <use href="#clients-glyphs" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
               <use href="#clients-glyphs" fill="#000" stroke="none"/>
             </mask>
-            <mask id="clients-inner-fill">
-              <use href="#clients-glyphs" fill="#fff" stroke="none"/>
-            </mask>
           </defs>
-          <foreignObject x="0" y="0" width="100%" height="100%" mask="url(#clients-inner-fill)">
-            <div class="clients-sheen-layer"></div>
-          </foreignObject>
           <rect class="clients-stroke-layer" x="0" y="0" width="100%" height="100%" mask="url(#clients-outer-stroke)"/>
         </svg>
       </div>
@@ -601,7 +595,6 @@
       </div>
       <div class="team-visual">
         <canvas id="team-canvas" aria-hidden="true"></canvas>
-        <div class="team-scanline" aria-hidden="true"></div>
         <div class="team-image-fallback" aria-hidden="true">
           <img src="team/rohit-biswas.webp" width="1000" height="1000" loading="lazy" decoding="async" alt="">
         </div>
@@ -686,6 +679,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" integrity="sha384-O55L/6rhHr9CFvrxqv5luxOCcmVaBmETbZbJDP+Do8T0pztTACsFBD/IXCNkj7DV" crossorigin="anonymous" defer></script>
 <script src="media.config.js" defer></script>
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>

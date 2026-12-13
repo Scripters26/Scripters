@@ -28,8 +28,7 @@ export function initTeamExperience() {
     img.src = el.src;
     return img;
   });
-  const glyphs = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/+=*";
-  let w = 0, h = 0, dpr = 1, raf = 0, lastT = 0, glyphColumns = [];
+  let w = 0, h = 0, dpr = 1, raf = 0, lastT = 0;
   const off = document.createElement("canvas");
   const offCtx = off.getContext("2d", { willReadFrequently: true });
   const portraitCache = new Array(images.length).fill(null);
@@ -99,11 +98,6 @@ export function initTeamExperience() {
     w = nextW; h = nextH;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const step = small ? 36 : 38;
-    glyphColumns = [];
-    for (let x = 18; x < w; x += step) {
-      glyphColumns.push({ x, y: Math.random() * h, speed: 12 + Math.random() * 28, alpha: 0.08 + Math.random() * 0.2, seed: Math.random() * 100 });
-    }
     for (let i = 0; i < images.length; i++) {
       portraitCache[i] = null;
       if (teamVisible && i === targetPerson && images[i] && images[i].complete && images[i].naturalWidth) {
@@ -114,73 +108,11 @@ export function initTeamExperience() {
     else syncTeamUI(targetPerson);
   }
 
-  function drawDigitalBackground(t) {
+  function drawDigitalBackground() {
     ctx.clearRect(0, 0, w, h);
     const glow = ctx.createRadialGradient(w * 0.56, h * 0.49, 10, w * 0.56, h * 0.49, Math.max(w, h) * 0.62);
     glow.addColorStop(0, "rgba(234,228,216,.045)"); glow.addColorStop(1, "rgba(3,7,18,0)");
     ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
-    ctx.save();
-    ctx.font = `italic 400 ${small ? 10 : 12}px "Cormorant Garamond", Georgia, serif`;
-    const glyphRows = small ? 6 : 9;
-    glyphColumns.forEach((c, i) => {
-      const y = ((c.y + t * c.speed * 0.001) % (h + 120)) - 60;
-      for (let k = 0; k < glyphRows; k++) {
-        const yy = y - k * 15;
-        ctx.globalAlpha = c.alpha * (1 - k / 10);
-        ctx.fillStyle = k === 0 ? "#f0eee9" : "#787982";
-        const ch = glyphs[(Math.floor(c.seed + k * 7 + t * 0.02) + i) % glyphs.length];
-        ctx.fillText(ch, c.x, yy);
-      }
-    });
-    ctx.restore();
-    drawContours(t, 0.56);
-    // Erase background glyphs & contour lines behind the human portrait and softly at top/bottom edges
-    const activeCache = portraitCache[state.to] || portraitCache.find(Boolean);
-    const dw = activeCache ? activeCache.dw : Math.min(w * (small ? 0.88 : 0.62), small ? 520 : 790);
-    const dh = activeCache ? activeCache.dh : h * (small ? 0.65 : 0.82);
-    const px = activeCache ? activeCache.dx + dw * 0.5 : w * (small ? 0.5 : 0.52);
-    const py = activeCache ? activeCache.dy + dh * 0.5 : h * 0.48;
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.scale(Math.max(1, dw * 0.62), Math.max(1, dh * 0.60));
-    const cutout = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    cutout.addColorStop(0, "rgba(0,0,0,1)");
-    cutout.addColorStop(0.72, "rgba(0,0,0,1)");
-    cutout.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = cutout;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-    const edgeFade = ctx.createLinearGradient(0, 0, 0, h);
-    edgeFade.addColorStop(0, "rgba(0,0,0,1)");
-    edgeFade.addColorStop(0.18, "rgba(0,0,0,0)");
-    edgeFade.addColorStop(0.82, "rgba(0,0,0,0)");
-    edgeFade.addColorStop(1, "rgba(0,0,0,1)");
-    ctx.fillStyle = edgeFade;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
-  }
-
-  function drawContours(t, alpha) {
-    ctx.save(); ctx.globalAlpha = alpha;
-    const lineCount = small ? 10 : 18;
-    const xStep = small ? 14 : 8;
-    for (let line = 0; line < lineCount; line++) {
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += xStep) {
-        const nx = x / w;
-        const base = h * (0.76 + line * 0.012);
-        const wave = Math.sin(nx * 7.5 + line * 0.42 + t * 0.00018) * h * 0.025 +
-          Math.sin(nx * 17 - line * 0.3 + t * 0.00012) * h * 0.009;
-        const y = base + wave + (Math.pow(Math.abs(nx - 0.52), 1.6) * h * 0.12);
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = line % 4 === 0 ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.06)";
-      ctx.lineWidth = line % 4 === 0 ? 1 : 0.5;
-      ctx.stroke();
-    }
-    ctx.restore();
   }
 
   const PALETTE = ["#e2ded7", "#f5f4f0", "#787982"];
@@ -293,7 +225,7 @@ export function initTeamExperience() {
           raf = 0;
         }
       });
-    }, { rootMargin: "160px 0px" });
+    }, { rootMargin: "40px 0px" });
     teamIO.observe(section);
   } else {
     teamVisible = true;
@@ -376,13 +308,12 @@ export function initTeamExperience() {
   if (!reduced && window.gsap && window.ScrollTrigger) {
     const q = (s) => section.querySelectorAll(s);
     gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: { trigger: section, start: "top 90%", end: "top 20%", scrub: 0.6, invalidateOnRefresh: true },
+      defaults: { ease: "power2.out", duration: 0.7 },
+      scrollTrigger: { trigger: section, start: "top 82%", once: true },
     })
-      .fromTo(q(".team-visual"), { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1 }, 0)
-      .fromTo(q(".team-copy"), { opacity: 0, y: 36 }, { opacity: 1, y: 0 }, 0.12)
-      .fromTo(q(".team-copy h2"), { clipPath: "inset(-10% -10% -10% 100%)" }, { clipPath: "inset(-10% -10% -10% -10%)" }, 0.12)
-      .fromTo(q(".team-topline, .team-bottomline, .team-prev, .team-next, .team-description"), { opacity: 0 }, { opacity: 1 }, 0.5);
+      .fromTo(q(".team-visual"), { opacity: 0 }, { opacity: 1 }, 0)
+      .fromTo(q(".team-copy"), { opacity: 0, y: 24 }, { opacity: 1, y: 0 }, 0.08)
+      .fromTo(q(".team-topline, .team-bottomline, .team-prev, .team-next, .team-description"), { opacity: 0 }, { opacity: 1 }, 0.18);
   }
 }
 
