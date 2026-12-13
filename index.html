@@ -5,13 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scripters — Creative Digital Agency</title>
 <meta name="description" content="Creative digital agency portfolio featuring scroll-driven frame sequence animation, digital marketing, banner design, web development, and AI reels.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<link rel="canonical" href="https://scripters26.github.io/Scripters/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://scripters26.github.io/Scripters/">
 <meta property="og:title" content="Scripters — Creative Digital Agency">
 <meta property="og:description" content="Creative digital agency portfolio featuring scroll-driven frame sequence animation, digital marketing, banner design, web development, and AI reels.">
+<meta property="og:image" content="https://scripters26.github.io/Scripters/work/akkharik.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scripters — Creative Digital Agency">
+<meta name="twitter:description" content="Creative digital agency portfolio featuring scroll-driven frame sequence animation, digital marketing, banner design, web development, and AI reels.">
+<meta name="twitter:image" content="https://scripters26.github.io/Scripters/work/akkharik.webp">
 <link rel="icon" type="image/png" href="assets/scripters-logo-white.png">
+<link rel="preload" href="frames/f0001.webp?v=8" as="image" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Scripters",
+  "url": "https://scripters26.github.io/Scripters/",
+  "logo": "https://scripters26.github.io/Scripters/assets/scripters-logo-white.png",
+  "email": "mailto:scripterscreation@gmail.com",
+  "telephone": "+91-8159066754",
+  "description": "Independent creative technology studio specializing in custom web applications, interactive WebGL experiences, agentic AI, data pipelines, and brand design.",
+  "founder": [
+    { "@type": "Person", "name": "Rohit Biswas" },
+    { "@type": "Person", "name": "Dibyajyoti Biswas" },
+    { "@type": "Person", "name": "Shuvayu Niyogi" }
+  ]
+}
+</script>
 </head>
 <body>
 <div id="loader"><div class="ld-word"><img class="ld-logo" src="assets/scripters-logo-white.png" alt="Scripters" width="287" height="308" decoding="sync"></div><div class="ld-pct"><span id="pct">0</span>%</div></div>
@@ -38,7 +66,7 @@
   </section>
 
   <section id="services" class="wrap">
-    <p class="eyebrow">What we do</p>
+    <h2 class="eyebrow">What we do</h2>
     <ul class="services">
       <li><span>01</span><b>Digital Marketing</b><em>Campaigns that convert</em></li>
       <li><span>02</span><b>Banner Designing</b><em>Scroll-stopping creatives</em></li>
@@ -76,11 +104,11 @@
         <div class="work-filter-tabs" role="tablist" aria-label="Filter works by discipline">
           <span class="filter-hover-bg" aria-hidden="true"></span>
           <span class="filter-pill-bg" aria-hidden="true"></span>
-          <button class="filter-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all"><span class="tab-label">All Works</span> <span class="tab-badge">08</span></button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="web"><span class="tab-label">Web &amp; UI/UX</span> <span class="tab-badge">03</span></button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="ai"><span class="tab-label">Agentic AI</span> <span class="tab-badge">01</span></button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="data"><span class="tab-label">Data &amp; Python</span> <span class="tab-badge">01</span></button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="design"><span class="tab-label">Design &amp; Posters</span> <span class="tab-badge">03</span></button>
+          <button class="filter-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="work-grid" data-filter="all"><span class="tab-label">All Works</span> <span class="tab-badge">08</span></button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" aria-controls="work-grid" data-filter="web"><span class="tab-label">Web &amp; UI/UX</span> <span class="tab-badge">03</span></button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" aria-controls="work-grid" data-filter="ai"><span class="tab-label">Agentic AI</span> <span class="tab-badge">01</span></button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" aria-controls="work-grid" data-filter="data"><span class="tab-label">Data &amp; Python</span> <span class="tab-badge">01</span></button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" aria-controls="work-grid" data-filter="design"><span class="tab-label">Design &amp; Posters</span> <span class="tab-badge">03</span></button>
         </div>
         <div class="work-view-toggle" role="group" aria-label="Toggle layout mode">
           <button class="view-btn" type="button" data-view="grid" title="Editorial Bento Grid View" aria-label="Bento Grid View">
@@ -122,7 +150,7 @@
       </div>
     </div>
 
-    <div class="work-grid is-showcase-view">
+    <div id="work-grid" class="work-grid is-showcase-view" role="tabpanel">
       <canvas id="work-gl" aria-hidden="true"></canvas>
 
       <article class="proj card" data-category="web" data-title="AKKHARIK" data-subtitle="Signage, Branding & Event Fabrication Experience" data-desc="Corporate website for a signage, branding and event-management business." data-brief="Akkharik required a high-impact corporate web portal to showcase extensive enterprise signage, retail branding, ACP fabrications, and corporate event installations. Scripters engineered a sleek dark-themed visual experience highlighting architectural craftsmanship, physical scale, and multi-service capabilities." data-tech="Next.js, React, Tailwind CSS, Responsive Design, Vercel" data-live="https://akkharik1.vercel.app/" data-github="https://github.com/Dibyo1/AKKHARIK1/tree/main" data-badge="Web Architecture" data-img="work/akkharik.webp">
@@ -133,7 +161,7 @@
             <span>Quick View</span>
           </button>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-c" src="work/akkharik.webp" width="1600" height="849" alt="Screenshot of the Akkharik website home page: a dark hero with a headline about retail signage, ACP branding, corporate events and outdoor." loading="eager" decoding="async">
+            <img class="pos-c" src="work/akkharik.webp" width="1600" height="849" alt="Screenshot of the Akkharik website home page: a dark hero with a headline about retail signage, ACP branding, corporate events and outdoor." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -167,7 +195,7 @@
             <span>Quick View</span>
           </button>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-c" src="work/evia.webp" width="1012" height="622" alt="Screenshot of the Evia Wealth website: a gold-on-black welcome screen reading Welcome to Evia Wealth, your trusted wealth partner." loading="eager" decoding="async">
+            <img class="pos-c" src="work/evia.webp" width="1012" height="622" alt="Screenshot of the Evia Wealth website: a gold-on-black welcome screen reading Welcome to Evia Wealth, your trusted wealth partner." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -201,7 +229,7 @@
             <span>Quick View</span>
           </button>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-l" src="work/insuredrive.webp" width="1600" height="848" alt="Screenshot of the InsureDrive home page: a motor-insurance hero with a vehicle registration lookup and illustrative sample data." loading="eager" decoding="async">
+            <img class="pos-l" src="work/insuredrive.webp" width="1600" height="848" alt="Screenshot of the InsureDrive home page: a motor-insurance hero with a vehicle registration lookup and illustrative sample data." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -235,7 +263,7 @@
             <span>Quick View</span>
           </button>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-c" src="work/travelmind.webp" width="1600" height="845" alt="Screenshot of the TravelMind app: step one of a trip planner asking for destination city, country and travel dates." loading="eager" decoding="async">
+            <img class="pos-c" src="work/travelmind.webp" width="1600" height="845" alt="Screenshot of the TravelMind app: step one of a trip planner asking for destination city, country and travel dates." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -267,7 +295,7 @@
             <span>Quick View</span>
           </button>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-l" src="work/mf-nav.webp" width="1240" height="775" alt="Screenshot of the MF_NAV Excel workbook: the Master sheet listing scheme names, fund houses, categories, NAV and return columns, with Navigator, Last Updated and category sheet tabs." loading="eager" decoding="async">
+            <img class="pos-l" src="work/mf-nav.webp" width="1240" height="775" alt="Screenshot of the MF_NAV Excel workbook: the Master sheet listing scheme names, fund houses, categories, NAV and return columns, with Navigator, Last Updated and category sheet tabs." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -297,7 +325,7 @@
             <span>Open PDF ↗</span>
           </a>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-mid" src="work/design-aldenaire.webp" width="1200" height="1200" alt="Creative Marketing Agency social media poster designed for Aldenaire &amp; Partners featuring bold crimson geometric framing and business photography." loading="eager" decoding="async">
+            <img class="pos-mid" src="work/design-aldenaire.webp" width="1200" height="1200" alt="Creative Marketing Agency social media poster designed for Aldenaire &amp; Partners featuring bold crimson geometric framing and business photography." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -330,7 +358,7 @@
             <span>Open PDF ↗</span>
           </a>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-mid" src="work/design-jjworks.webp" width="1200" height="1200" alt="JJ Works social media banner reading Preserve your historic structure over scaffolding restoration photography." loading="eager" decoding="async">
+            <img class="pos-mid" src="work/design-jjworks.webp" width="1200" height="1200" alt="JJ Works social media banner reading Preserve your historic structure over scaffolding restoration photography." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -363,7 +391,7 @@
             <span>Open PDF ↗</span>
           </a>
           <div class="media"><div class="inner"><div class="zoom">
-            <img class="pos-mid" src="work/design-mindspire.webp" width="1200" height="1200" alt="Mindspire Academy promotional test series poster listing six competitive exam bundles and campus contact details." loading="eager" decoding="async">
+            <img class="pos-mid" src="work/design-mindspire.webp" width="1200" height="1200" alt="Mindspire Academy promotional test series poster listing six competitive exam bundles and campus contact details." loading="lazy" decoding="async">
           </div></div></div>
         </div>
         <div class="cap">
@@ -399,7 +427,7 @@
         </button>
         <div class="modal-body">
           <div class="modal-media">
-            <img id="modal-img" src="" alt="Project screenshot preview">
+            <img id="modal-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Project screenshot preview">
             <span class="modal-media-badge" id="modal-badge"></span>
           </div>
           <div class="modal-info">
@@ -492,52 +520,52 @@
       <div class="brands-row">
         <div class="brands-track track-left">
           <a class="brand-item" href="https://eviawealth.com" target="_blank" rel="noopener noreferrer" aria-label="Evia Wealth — Your Wealth Artist">
-            <img src="work/evia-wealth-logo.png" alt="Evia Wealth — Your Wealth Artist logo" width="695" height="268" loading="eager" fetchpriority="high" decoding="sync">
+            <img src="work/evia-wealth-logo.webp" alt="Evia Wealth — Your Wealth Artist logo" width="695" height="268" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="https://akkharik1.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Akkharik — BTL, Events &amp; OOH">
-            <img src="work/akkharik-logo.png" alt="Akkharik — Journey begins here logo" width="800" height="283" loading="eager" fetchpriority="high" decoding="sync">
+            <img src="work/akkharik-logo.webp" alt="Akkharik — Journey begins here logo" width="800" height="283" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="work/aldenaire-partners.pdf" target="_blank" rel="noopener noreferrer" aria-label="Aldenaire &amp; Partners — Digital Marketing Agency">
-            <img src="work/aldenaire-partners-logo.png" alt="Aldenaire &amp; Partners logo" width="800" height="221" loading="eager" fetchpriority="high" decoding="sync">
+            <img src="work/aldenaire-partners-logo.webp" alt="Aldenaire &amp; Partners logo" width="800" height="221" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="work/mindspire-academy.pdf" target="_blank" rel="noopener noreferrer" aria-label="Mindspire Academy">
-            <img src="work/mindspire-academy-logo.png" alt="Mindspire Academy logo" width="318" height="248" loading="eager" fetchpriority="high" decoding="sync">
-          </a>
-          <a class="brand-item" href="https://eviawealth.com" target="_blank" rel="noopener noreferrer" aria-label="Evia Wealth — Your Wealth Artist">
-            <img src="work/evia-wealth-logo.png" alt="Evia Wealth — Your Wealth Artist logo" width="695" height="268" loading="eager" decoding="sync">
-          </a>
-          <a class="brand-item" href="https://akkharik1.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Akkharik — BTL, Events &amp; OOH">
-            <img src="work/akkharik-logo.png" alt="Akkharik — Journey begins here logo" width="800" height="283" loading="eager" decoding="sync">
-          </a>
-          <a class="brand-item" href="work/aldenaire-partners.pdf" target="_blank" rel="noopener noreferrer" aria-label="Aldenaire &amp; Partners — Digital Marketing Agency">
-            <img src="work/aldenaire-partners-logo.png" alt="Aldenaire &amp; Partners logo" width="800" height="221" loading="eager" decoding="sync">
-          </a>
-          <a class="brand-item" href="work/mindspire-academy.pdf" target="_blank" rel="noopener noreferrer" aria-label="Mindspire Academy">
-            <img src="work/mindspire-academy-logo.png" alt="Mindspire Academy logo" width="318" height="248" loading="eager" decoding="sync">
+            <img src="work/mindspire-academy-logo.webp" alt="Mindspire Academy logo" width="318" height="248" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="https://eviawealth.com" target="_blank" rel="noopener noreferrer" aria-label="Evia Wealth — Your Wealth Artist" aria-hidden="true" tabindex="-1">
-            <img src="work/evia-wealth-logo.png" alt="" width="695" height="268" loading="eager" decoding="sync">
+            <img src="work/evia-wealth-logo.webp" alt="" width="695" height="268" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="https://akkharik1.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Akkharik — BTL, Events &amp; OOH" aria-hidden="true" tabindex="-1">
-            <img src="work/akkharik-logo.png" alt="" width="800" height="283" loading="eager" decoding="sync">
+            <img src="work/akkharik-logo.webp" alt="" width="800" height="283" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="work/aldenaire-partners.pdf" target="_blank" rel="noopener noreferrer" aria-label="Aldenaire &amp; Partners — Digital Marketing Agency" aria-hidden="true" tabindex="-1">
-            <img src="work/aldenaire-partners-logo.png" alt="" width="800" height="221" loading="eager" decoding="sync">
+            <img src="work/aldenaire-partners-logo.webp" alt="" width="800" height="221" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="work/mindspire-academy.pdf" target="_blank" rel="noopener noreferrer" aria-label="Mindspire Academy" aria-hidden="true" tabindex="-1">
-            <img src="work/mindspire-academy-logo.png" alt="" width="318" height="248" loading="eager" decoding="sync">
+            <img src="work/mindspire-academy-logo.webp" alt="" width="318" height="248" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="https://eviawealth.com" target="_blank" rel="noopener noreferrer" aria-label="Evia Wealth — Your Wealth Artist" aria-hidden="true" tabindex="-1">
-            <img src="work/evia-wealth-logo.png" alt="" width="695" height="268" loading="eager" decoding="sync">
+            <img src="work/evia-wealth-logo.webp" alt="" width="695" height="268" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="https://akkharik1.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Akkharik — BTL, Events &amp; OOH" aria-hidden="true" tabindex="-1">
-            <img src="work/akkharik-logo.png" alt="" width="800" height="283" loading="eager" decoding="sync">
+            <img src="work/akkharik-logo.webp" alt="" width="800" height="283" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="work/aldenaire-partners.pdf" target="_blank" rel="noopener noreferrer" aria-label="Aldenaire &amp; Partners — Digital Marketing Agency" aria-hidden="true" tabindex="-1">
-            <img src="work/aldenaire-partners-logo.png" alt="" width="800" height="221" loading="eager" decoding="sync">
+            <img src="work/aldenaire-partners-logo.webp" alt="" width="800" height="221" loading="lazy" decoding="async">
           </a>
           <a class="brand-item" href="work/mindspire-academy.pdf" target="_blank" rel="noopener noreferrer" aria-label="Mindspire Academy" aria-hidden="true" tabindex="-1">
-            <img src="work/mindspire-academy-logo.png" alt="" width="318" height="248" loading="eager" decoding="sync">
+            <img src="work/mindspire-academy-logo.webp" alt="" width="318" height="248" loading="lazy" decoding="async">
+          </a>
+          <a class="brand-item" href="https://eviawealth.com" target="_blank" rel="noopener noreferrer" aria-label="Evia Wealth — Your Wealth Artist" aria-hidden="true" tabindex="-1">
+            <img src="work/evia-wealth-logo.webp" alt="" width="695" height="268" loading="lazy" decoding="async">
+          </a>
+          <a class="brand-item" href="https://akkharik1.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Akkharik — BTL, Events &amp; OOH" aria-hidden="true" tabindex="-1">
+            <img src="work/akkharik-logo.webp" alt="" width="800" height="283" loading="lazy" decoding="async">
+          </a>
+          <a class="brand-item" href="work/aldenaire-partners.pdf" target="_blank" rel="noopener noreferrer" aria-label="Aldenaire &amp; Partners — Digital Marketing Agency" aria-hidden="true" tabindex="-1">
+            <img src="work/aldenaire-partners-logo.webp" alt="" width="800" height="221" loading="lazy" decoding="async">
+          </a>
+          <a class="brand-item" href="work/mindspire-academy.pdf" target="_blank" rel="noopener noreferrer" aria-label="Mindspire Academy" aria-hidden="true" tabindex="-1">
+            <img src="work/mindspire-academy-logo.webp" alt="" width="318" height="248" loading="lazy" decoding="async">
           </a>
         </div>
       </div>
@@ -557,7 +585,7 @@
         <canvas id="team-canvas" aria-hidden="true"></canvas>
         <div class="team-scanline" aria-hidden="true"></div>
         <div class="team-image-fallback" aria-hidden="true">
-          <img src="team/rohit-biswas.png" alt="">
+          <img src="team/rohit-biswas.webp" width="1000" height="1000" loading="lazy" decoding="async" alt="">
         </div>
       </div>
       <div class="team-person" data-person="0">
@@ -590,18 +618,12 @@
       <div class="team-description" aria-live="polite">Building thoughtful digital experiences across web, AI and data.</div>
     </div>
     <div class="team-sources" aria-hidden="true">
-      <img data-team-source="0" src="team/rohit-biswas.png" alt="">
-      <img data-team-source="1" src="team/dibyajyoti-biswas.png" alt="">
-      <img data-team-source="2" src="team/shuvayu-niyogi.png" alt="">
+      <img data-team-source="0" src="team/rohit-biswas.webp" width="1000" height="1000" loading="lazy" decoding="async" alt="">
+      <img data-team-source="1" src="team/dibyajyoti-biswas.webp" width="1000" height="1250" loading="lazy" decoding="async" alt="">
+      <img data-team-source="2" src="team/shuvayu-niyogi.webp" width="1000" height="1295" loading="lazy" decoding="async" alt="">
     </div>
   </section>
 
-  <footer id="contact" class="wrap">
-    <h2 class="big">Let’s make<br>something <em>loud.</em></h2>
-    <a class="mail" href="mailto:scripterscreation@gmail.com">scripterscreation@gmail.com</a>
-    <p class="phones"><a href="tel:+918159066754">8159066754</a> · <a href="tel:+919434616472">9434616472</a></p>
-    <small>© 2026 Scripters</small>
-  </footer>
   <svg class="swoosh" id="line-a" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="gAura" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
@@ -635,10 +657,17 @@
   </svg>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="media.config.js"></script>
-<script src="main.js"></script>
+<footer id="contact" class="wrap">
+  <h2 class="big">Let’s make<br>something <em>loud.</em></h2>
+  <a class="mail" href="mailto:scripterscreation@gmail.com">scripterscreation@gmail.com</a>
+  <p class="phones"><a href="tel:+918159066754">8159066754</a> · <a href="tel:+919434616472">9434616472</a></p>
+  <small>© 2026 Scripters</small>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" integrity="sha384-O55L/6rhHr9CFvrxqv5luxOCcmVaBmETbZbJDP+Do8T0pztTACsFBD/IXCNkj7DV" crossorigin="anonymous" defer></script>
+<script src="media.config.js" defer></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>

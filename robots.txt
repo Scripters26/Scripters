@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scripters26.github.io/Scripters/sitemap.xml
