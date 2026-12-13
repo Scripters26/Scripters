@@ -236,8 +236,8 @@ export function initTeamExperience() {
       if (teamVisible && idx === targetPerson) {
         buildPortraitCache(idx);
         render(performance.now(), true);
-      } else if (idx === 0) {
-        scheduleIdleCache(0);
+      } else {
+        scheduleIdleCache(idx);
       }
     };
     img.onerror = () => { section.classList.add("team-static"); };

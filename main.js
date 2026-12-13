@@ -19,12 +19,20 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 /* ---------- frame sequence ---------- */
 const TOTAL = 153;
 const FRAME_STEP = 1;
+const STRIDE = 8;
+const PATIENCE_MS = 2500;
+const MAX_LOADER_MS = 4000;
+const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+const staticOnly = Boolean(conn && (conn.saveData || /2g/i.test(conn.effectiveType || "")));
+const concurrency = conn && conn.effectiveType === "3g" ? 4 : 8;
+
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d", { alpha: false });
+const posterEl = document.getElementById("hero-poster");
 const frames = new Array(TOTAL);
 const inflight = new Array(TOTAL);
 const decoded = new Uint8Array(TOTAL);
 const decodingPromises = new Array(TOTAL);
-let current = 0, loaded = 0, lastPainted = null;
+let current = 0, lastPainted = null;
 let drawGeom = null, lastSrcW = 0, lastSrcH = 0;
 let lastCvWinW = 0, lastCvWinH = 0;
 
@@ -56,7 +64,6 @@ const loadFrame = (i, decodeNow = false) => {
     im.decoding = "async";
     im.onload = () => {
       frames[i] = im;
-      loaded++;
       if (decodeNow) {
         decodeFrame(i).then(res);
       } else {
@@ -70,19 +77,16 @@ const loadFrame = (i, decodeNow = false) => {
   return inflight[i];
 };
 
-// Warm and pre-decode a sliding lookahead window around the playhead so ctx.drawImage never blocks on synchronous WebP decode
+// Warm and pre-decode a sliding lookahead window around the playhead when already loaded
 let lastWarmIdx = -999;
 function warmLookahead(idx) {
+  if (staticOnly) return;
   if (Math.abs(idx - lastWarmIdx) < (IS_MOBILE ? 4 : 3)) return;
   lastWarmIdx = idx;
   const span = IS_MOBILE ? 16 : 30;
   const end = Math.min(TOTAL - 1, idx + span);
   for (let k = idx; k <= end; k += FRAME_STEP) {
-    if (!frames[k]) {
-      loadFrame(k, true);
-    } else if (!decoded[k]) {
-      decodeFrame(k);
-    }
+    if (frames[k] && !decoded[k]) decodeFrame(k);
   }
 }
 
@@ -120,16 +124,18 @@ function size(force) {
 }
 
 function draw(f) {
+  if (staticOnly) return;
   const rawIdx = Math.min(TOTAL - 1, Math.max(0, Math.round(f)));
   const idx = IS_MOBILE ? Math.min(TOTAL - 1, Math.round(rawIdx / FRAME_STEP) * FRAME_STEP) : rawIdx;
   warmLookahead(idx);
-  let A = (frames[idx] && decoded[idx]) ? frames[idx] : null;
+  let A = null;
+  for (let k = idx; k >= 0; k--) {
+    if (frames[k] && decoded[k]) { A = frames[k]; break; }
+  }
   if (!A) {
-    for (let d = 1; d < TOTAL; d++) {
-      if (idx - d >= 0 && frames[idx - d] && decoded[idx - d]) { A = frames[idx - d]; break; }
-      if (idx + d < TOTAL && frames[idx + d] && decoded[idx + d]) { A = frames[idx + d]; break; }
+    for (let k = idx; k >= 0; k--) {
+      if (frames[k]) { A = frames[k]; break; }
     }
-    if (!A) A = frames[idx];
   }
   if (!A || A === lastPainted) return;
   lastPainted = A;
@@ -185,7 +191,8 @@ function update(p) {
   const cvOpacityStr = cvOpacity.toFixed(4);
   if (cvOpacityStr !== lastCvOpacity) {
     lastCvOpacity = cvOpacityStr;
-    cv.style.opacity = cvOpacityStr;
+    cv.style.opacity = staticOnly ? "0" : cvOpacityStr;
+    if (posterEl) posterEl.style.opacity = cvOpacityStr;
   }
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
@@ -447,7 +454,7 @@ function initWork() {
   };
   const clearDom = (m) => { m.media.style.clipPath = ""; m.zoom.style.transform = ""; m.inner.style.transform = ""; };
 
-  const hasGL2 = (() => {
+  const hasGL2 = !IS_MOBILE && (() => {
     try { return !!(glCanvas && window.WebGL2RenderingContext && glCanvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })); }
     catch (_) { return false; }
   })();
@@ -1025,8 +1032,7 @@ function initWorkInteractions() {
   }
 }
 
-/* ---------- boot: sequentially preload & GPU-decode all intro frames during loader so playback & downstream assets never compete ---------- */
-const PRELOAD = window.scrollY > window.innerHeight * 0.8 ? 8 : TOTAL;
+/* ---------- boot: coarse-to-fine sliding queue with non-blocking badge & 2.5s/4s caps ---------- */
 const pct = document.getElementById("pct");
 
 let storyStart = 0, storyEnd = 0;
@@ -1049,52 +1055,75 @@ if (window.ScrollTrigger) {
   ScrollTrigger.addEventListener("refresh", () => updateAutoBounds(true));
 }
 
-(async () => {
-  const tick = setInterval(() => {
-    if (pct) pct.textContent = Math.min(99, Math.round((loaded / PRELOAD) * 100));
-  }, 40);
-
-  // Load and GPU-decode intro frames strictly in sequential batches during #loader
-  const batchSize = IS_LOW_END ? 8 : 12;
-  for (let start = 0; start < PRELOAD; start += batchSize) {
-    const end = Math.min(PRELOAD, start + batchSize);
-    const batch = [];
-    for (let i = start; i < end; i++) {
-      batch.push(loadFrame(i, true));
-    }
-    await Promise.all(batch);
-  }
-
-  updateContiguous();
-  clearInterval(tick);
-  if (pct) pct.textContent = 100;
+(() => {
   size(true);
   initStory();
   updateAutoBounds(true);
-  lenis.start();
-  gsap.set("#loader", { pointerEvents: "none" });
-  gsap.to("#loader", {
-    opacity: 0,
-    duration: 0.35,
-    delay: 0,
-    onComplete: () => {
-      const ld = document.getElementById("loader");
-      if (ld) ld.remove();
-    },
-  });
 
-  // Only reached when page reloaded deep below #story (PRELOAD < TOTAL)
-  if (PRELOAD < TOTAL) {
-    for (let start = PRELOAD; start < TOTAL; start += 4) {
-      const batch = [];
-      for (let i = start; i < Math.min(TOTAL, start + 4); i++) {
-        if (!frames[i] && !inflight[i]) batch.push(loadFrame(i, false));
-      }
-      if (batch.length) await Promise.all(batch);
+  const removeLoader = () => {
+    const ld = document.getElementById("loader");
+    if (!ld) return;
+    gsap.set(ld, { pointerEvents: "none" });
+    gsap.to(ld, {
+      opacity: 0,
+      duration: 0.25,
+      onComplete: () => ld.remove(),
+    });
+  };
+
+  if (staticOnly) {
+    AUTO.on = false;
+    removeLoader();
+    lenis.start();
+    return;
+  }
+
+  const order = new Set();
+  for (let i = 0; i < TOTAL; i += STRIDE) order.add(i);
+  order.add(TOTAL - 1);
+  const GATE = order.size;
+  for (let step = STRIDE / 2; step >= 1; step /= 2) {
+    for (let i = 0; i < TOTAL; i += step) order.add(i);
+  }
+
+  const queue = [...order];
+  let next = 0, done = 0, waited = false, started = false;
+
+  const maybeStart = () => {
+    if (started) return;
+    if (done === TOTAL || (waited && done >= GATE)) {
+      started = true;
       updateContiguous();
-      await new Promise((r) => setTimeout(r, 80));
+      if (pct) pct.textContent = "100";
+      removeLoader();
+      lenis.start();
+    }
+  };
+
+  async function worker() {
+    while (next < queue.length) {
+      const idx = queue[next++];
+      await loadFrame(idx, done < GATE);
+      done++;
+      if (pct) pct.textContent = String(Math.min(99, Math.round((done / TOTAL) * 100)));
+      maybeStart();
     }
   }
+
+  setTimeout(() => {
+    waited = true;
+    maybeStart();
+  }, PATIENCE_MS);
+
+  setTimeout(() => {
+    removeLoader();
+    if (!started) {
+      started = true;
+      lenis.start();
+    }
+  }, MAX_LOADER_MS);
+
+  for (let n = 0; n < concurrency; n++) worker();
 })();
 
 /* ---------- continuous flow autoplay: blends seamlessly with fast forward scrolling ---------- */

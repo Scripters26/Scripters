@@ -42,7 +42,7 @@
 </script>
 </head>
 <body>
-<div id="loader"><div class="ld-word"><img class="ld-logo" src="assets/scripters-logo-white.png" alt="Scripters" width="287" height="308" decoding="sync"></div><div class="ld-pct"><span id="pct">0</span>%</div></div>
+<div id="loader" role="status" aria-live="polite"><span class="ld-dot" aria-hidden="true"></span><span class="ld-pct"><span id="pct">0</span>%</span></div>
 
 <header class="nav">
   <a href="#top" class="logo" aria-label="Scripters home"><img class="logo-img" src="assets/scripters-logo-white.png" alt="Scripters" width="287" height="308" decoding="sync"></a>
@@ -52,6 +52,7 @@
 <main id="top">
   <section id="story">
     <div class="stage">
+      <img id="hero-poster" class="hero-poster" src="frames/f0001.webp?v=8" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
       <canvas id="cv"></canvas>
       <div class="vignette"></div>
 
