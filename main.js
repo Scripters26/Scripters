@@ -1023,7 +1023,7 @@ function initWorkInteractions() {
 }
 
 /* ---------- boot: preload first frames & decode, then stream the rest with playhead priority ---------- */
-const PRELOAD = window.scrollY > window.innerHeight * 0.8 ? 2 : (IS_MOBILE ? 4 : 6);
+const PRELOAD = window.scrollY > window.innerHeight * 0.8 ? 2 : (IS_MOBILE ? 10 : 18);
 const pct = document.getElementById("pct");
 
 let storyStart = 0, storyEnd = 0;
@@ -1052,7 +1052,7 @@ if (window.ScrollTrigger) {
   await Promise.all(
     Array.from({ length: PRELOAD }, (_, i) => {
       const frameIdx = Math.min(TOTAL - 1, i * FRAME_STEP);
-      return loadFrame(frameIdx, i < (IS_MOBILE ? 4 : 6));
+      return loadFrame(frameIdx, true);
     })
   );
   updateContiguous();
@@ -1080,8 +1080,8 @@ if (window.ScrollTrigger) {
     const batch = [];
     const rawCur = Math.min(TOTAL - 1, Math.max(0, Math.round(current)));
     const cur = IS_MOBILE ? Math.min(TOTAL - 1, Math.round(rawCur / FRAME_STEP) * FRAME_STEP) : rawCur;
-    const lookSpan = IS_MOBILE ? 16 : 28;
-    // First grab any unloaded frames in the immediate lookahead window
+    const lookSpan = IS_MOBILE ? 28 : 48;
+    // First grab any unloaded frames in the immediate sequential lookahead window
     for (let k = cur; k <= Math.min(TOTAL - 1, cur + lookSpan) && batch.length < batchSize; k += FRAME_STEP) {
       if (!frames[k] && !inflight[k]) batch.push(k);
     }
@@ -1095,13 +1095,13 @@ if (window.ScrollTrigger) {
 
   while (cursor < order.length) {
     const inStory = window.scrollY <= storyEnd + window.innerHeight * 0.5;
-    const batchSize = IS_LOW_END ? (inStory ? 4 : 2) : (inStory ? 14 : 3);
+    const batchSize = IS_LOW_END ? (inStory ? 8 : 2) : (inStory ? 16 : 3);
     const batch = pickNextBatch(batchSize);
     if (!batch.length) break;
-    await Promise.all(batch.map((idx) => loadFrame(idx, false)));
+    await Promise.all(batch.map((idx) => loadFrame(idx, inStory)));
     updateContiguous();
-    if (!inStory || IS_LOW_END) {
-      await new Promise((r) => setTimeout(r, !inStory ? 120 : 24));
+    if (!inStory) {
+      await new Promise((r) => setTimeout(r, 120));
     }
   }
 })();
@@ -1147,20 +1147,17 @@ addEventListener("keydown", (e) => {
 }, { passive: true });
 
 let lastTick = performance.now();
-let autoCarry = 0;
 gsap.ticker.add(() => {
   const now = performance.now();
   const dt = Math.min((now - lastTick) / 1000, 0.05);
   lastTick = now;
 
   if (!AUTO.on || lenis.isStopped || document.hidden || isNavScrollActive()) {
-    autoCarry = 0;
     return;
   }
 
   // Never fight active mobile touch gestures or native mobile momentum scrolling
   if (isTouching || now - lastTouchActivity < AUTO.touchPauseMs) {
-    autoCarry = 0;
     return;
   }
 
@@ -1169,7 +1166,6 @@ gsap.ticker.add(() => {
     lenis.targetScroll < lenis.animatedScroll - 0.5 ||
     now - lastBackwardInput < AUTO.upPauseMs;
   if (scrollingBackward) {
-    autoCarry = 0;
     return;
   }
 
@@ -1189,11 +1185,16 @@ gsap.ticker.add(() => {
   }
 
   if (!activeSpeed) {
-    autoCarry = 0;
     return;
   }
 
   const step = activeSpeed * innerHeight * dt;
+  const nextY = Math.min(maxEnd, y + step);
+  const nextP = clamp((nextY - storyStart) / Math.max(1, storyEnd - storyStart));
+  const nextFrameIdx = Math.min(TOTAL - 1, Math.round(clamp(nextP / VIDEO_END_P) * (TOTAL - 1)));
+  if (nextFrameIdx > 0 && !frames[nextFrameIdx]) {
+    return;
+  }
 
   // If user is currently gliding forward from a wheel/touch flick, advance the glide target
   // continuously by `step` so the fast scroll never decelerates to a stop or pauses!
@@ -1204,11 +1205,6 @@ gsap.ticker.add(() => {
     return;
   }
 
-  autoCarry += step;
-  const whole = Math.trunc(autoCarry);
-  if (whole >= 1) {
-    autoCarry -= whole;
-    lenis.scrollTo(Math.min(maxEnd, y + whole), { immediate: true, force: true });
-  }
+  lenis.scrollTo(nextY, { immediate: true, force: true });
 });
 
