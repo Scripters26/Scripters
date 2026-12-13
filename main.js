@@ -19,12 +19,13 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 /* ---------- frame sequence ---------- */
 const TOTAL = 153;
 const FRAME_STEP = 1;
-const STRIDE = 8;
-const PATIENCE_MS = 2500;
-const MAX_LOADER_MS = 4000;
+const MIN_RATE_GATE = 24;
+const ANIM_DURATION_S = 4.55;
+const MAX_LOADER_MS = 8000;
 const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 const staticOnly = Boolean(conn && (conn.saveData || /2g/i.test(conn.effectiveType || "")));
 const concurrency = conn && conn.effectiveType === "3g" ? 4 : 8;
+let loadAborted = false;
 
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d", { alpha: false });
 const posterEl = document.getElementById("hero-poster");
@@ -77,19 +78,6 @@ const loadFrame = (i, decodeNow = false) => {
   return inflight[i];
 };
 
-// Warm and pre-decode a sliding lookahead window around the playhead when already loaded
-let lastWarmIdx = -999;
-function warmLookahead(idx) {
-  if (staticOnly) return;
-  if (Math.abs(idx - lastWarmIdx) < (IS_MOBILE ? 4 : 3)) return;
-  lastWarmIdx = idx;
-  const span = IS_MOBILE ? 16 : 30;
-  const end = Math.min(TOTAL - 1, idx + span);
-  for (let k = idx; k <= end; k += FRAME_STEP) {
-    if (frames[k] && !decoded[k]) decodeFrame(k);
-  }
-}
-
 function computeDrawGeom(srcW, srcH) {
   const sw = srcW, sh = srcH;
   const sx = 0, sy = 0;
@@ -101,13 +89,11 @@ function computeDrawGeom(srcW, srcH) {
 }
 
 function size(force) {
-  // Ignore mobile browser address-bar height-only resize jitter while scrolling
   if (force !== true && isMobileAddressBarJitter(lastCvWinW, lastCvWinH)) {
     return;
   }
   lastCvWinW = innerWidth;
   lastCvWinH = innerHeight;
-  // Cap backing-store resolution cleanly for both portrait mobile and landscape desktop
   const dpr = Math.min(devicePixelRatio || 1, IS_MOBILE ? 1.15 : 1.25);
   const targetW = Math.round(innerWidth * dpr);
   const targetH = Math.round(innerHeight * dpr);
@@ -124,10 +110,9 @@ function size(force) {
 }
 
 function draw(f) {
-  if (staticOnly) return;
+  if (staticOnly || loadAborted) return;
   const rawIdx = Math.min(TOTAL - 1, Math.max(0, Math.round(f)));
   const idx = IS_MOBILE ? Math.min(TOTAL - 1, Math.round(rawIdx / FRAME_STEP) * FRAME_STEP) : rawIdx;
-  warmLookahead(idx);
   let A = null;
   for (let k = idx; k >= 0; k--) {
     if (frames[k] && decoded[k]) { A = frames[k]; break; }
@@ -191,7 +176,7 @@ function update(p) {
   const cvOpacityStr = cvOpacity.toFixed(4);
   if (cvOpacityStr !== lastCvOpacity) {
     lastCvOpacity = cvOpacityStr;
-    cv.style.opacity = staticOnly ? "0" : cvOpacityStr;
+    cv.style.opacity = (staticOnly || loadAborted) ? "0" : cvOpacityStr;
     if (posterEl) posterEl.style.opacity = cvOpacityStr;
   }
   for (let i = 0; i < beats.length; i++) {
@@ -1032,7 +1017,7 @@ function initWorkInteractions() {
   }
 }
 
-/* ---------- boot: coarse-to-fine sliding queue with non-blocking badge & 2.5s/4s caps ---------- */
+/* ---------- boot: sequential concurrency loader with rate gate & 8s poster fallback ---------- */
 const pct = document.getElementById("pct");
 
 let storyStart = 0, storyEnd = 0;
@@ -1066,7 +1051,7 @@ if (window.ScrollTrigger) {
     gsap.set(ld, { pointerEvents: "none" });
     gsap.to(ld, {
       opacity: 0,
-      duration: 0.25,
+      duration: 0.3,
       onComplete: () => ld.remove(),
     });
   };
@@ -1078,32 +1063,31 @@ if (window.ScrollTrigger) {
     return;
   }
 
-  const order = new Set();
-  for (let i = 0; i < TOTAL; i += STRIDE) order.add(i);
-  order.add(TOTAL - 1);
-  const GATE = order.size;
-  for (let step = STRIDE / 2; step >= 1; step /= 2) {
-    for (let i = 0; i < TOTAL; i += step) order.add(i);
-  }
-
-  const queue = [...order];
-  let next = 0, done = 0, waited = false, started = false;
+  const queue = Array.from({ length: TOTAL }, (_, i) => i);
+  const loadStartAt = performance.now();
+  let next = 0, done = 0, started = false;
 
   const maybeStart = () => {
-    if (started) return;
-    if (done === TOTAL || (waited && done >= GATE)) {
+    if (started || loadAborted) return;
+    const elapsedS = Math.max(0.05, (performance.now() - loadStartAt) / 1000);
+    const rate = done / elapsedS;
+    const remaining = TOTAL - done;
+    const rateReady = done >= MIN_RATE_GATE && (remaining / rate) * 1.2 <= ANIM_DURATION_S;
+    if (done === TOTAL || rateReady) {
       started = true;
       updateContiguous();
       if (pct) pct.textContent = "100";
+      draw(0);
       removeLoader();
       lenis.start();
     }
   };
 
   async function worker() {
-    while (next < queue.length) {
+    while (next < queue.length && !loadAborted) {
       const idx = queue[next++];
-      await loadFrame(idx, done < GATE);
+      await loadFrame(idx, true);
+      if (loadAborted) return;
       done++;
       if (pct) pct.textContent = String(Math.min(99, Math.round((done / TOTAL) * 100)));
       maybeStart();
@@ -1111,14 +1095,11 @@ if (window.ScrollTrigger) {
   }
 
   setTimeout(() => {
-    waited = true;
-    maybeStart();
-  }, PATIENCE_MS);
-
-  setTimeout(() => {
-    removeLoader();
     if (!started) {
-      started = true;
+      loadAborted = true;
+      AUTO.on = false;
+      cv.style.opacity = "0";
+      removeLoader();
       lenis.start();
     }
   }, MAX_LOADER_MS);
@@ -1210,6 +1191,11 @@ gsap.ticker.add(() => {
 
   const step = activeSpeed * innerHeight * dt;
   const nextY = Math.min(maxEnd, y + step);
+  const nextP = clamp((nextY - storyStart) / Math.max(1, storyEnd - storyStart));
+  const nextFrameIdx = Math.min(TOTAL - 1, Math.round(clamp(nextP / VIDEO_END_P) * (TOTAL - 1)));
+  if (nextFrameIdx > 0 && (!frames[nextFrameIdx] || !decoded[nextFrameIdx])) {
+    return;
+  }
 
   // If user is currently gliding forward from a wheel/touch flick, advance the glide target
   // continuously by `step` so the fast scroll never decelerates to a stop or pauses!
